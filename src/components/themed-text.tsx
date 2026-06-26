@@ -1,73 +1,46 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Fonts, ThemeColor } from '@/constants/theme';
+import { Font, Fonts, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
+export type ThemedTextType =
+  | 'hero'
+  | 'title'
+  | 'subtitle'
+  | 'eyebrow'
+  | 'default'
+  | 'small'
+  | 'smallBold'
+  | 'caption'
+  | 'link'
+  | 'code';
+
 export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
+  type?: ThemedTextType;
   themeColor?: ThemeColor;
 };
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
+  const colorKey: ThemeColor = themeColor ?? (type === 'eyebrow' ? 'textSecondary' : 'text');
 
-  return (
-    <Text
-      style={[
-        { color: theme[themeColor ?? 'text'] },
-        type === 'default' && styles.default,
-        type === 'title' && styles.title,
-        type === 'small' && styles.small,
-        type === 'smallBold' && styles.smallBold,
-        type === 'subtitle' && styles.subtitle,
-        type === 'link' && styles.link,
-        type === 'linkPrimary' && styles.linkPrimary,
-        type === 'code' && styles.code,
-        style,
-      ]}
-      {...rest}
-    />
-  );
+  return <Text style={[{ color: theme[colorKey] }, styles[type], style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
+  hero: { fontFamily: Font.bold, fontSize: 40, lineHeight: 44, letterSpacing: -1 },
+  title: { fontFamily: Font.bold, fontSize: 28, lineHeight: 32, letterSpacing: -0.5 },
+  subtitle: { fontFamily: Font.bold, fontSize: 26, lineHeight: 30, letterSpacing: -0.4 },
+  eyebrow: {
+    fontFamily: Font.semibold,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
   },
-  smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 700,
-  },
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 500,
-  },
-  title: {
-    fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
-  },
-  subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: 600,
-  },
-  link: {
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  linkPrimary: {
-    lineHeight: 30,
-    fontSize: 14,
-    color: '#3c87f7',
-  },
-  code: {
-    fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
-  },
+  default: { fontFamily: Font.medium, fontSize: 15, lineHeight: 21 },
+  small: { fontFamily: Font.regular, fontSize: 13, lineHeight: 18 },
+  smallBold: { fontFamily: Font.semibold, fontSize: 13, lineHeight: 18 },
+  caption: { fontFamily: Font.regular, fontSize: 12, lineHeight: 17 },
+  link: { fontFamily: Font.medium, fontSize: 14, lineHeight: 22 },
+  code: { fontFamily: Fonts.mono, fontSize: 12 },
 });

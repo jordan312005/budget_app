@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": ".budget_scaffold_tmp",
-    "slug": ".budget_scaffold_tmp",
+    "name": "Budget",
+    "slug": "budget-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "budgetscaffoldtmp",
+    "scheme": "budgetapp",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
@@ -34,7 +34,8 @@
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
