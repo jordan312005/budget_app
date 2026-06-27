@@ -1,0 +1,26 @@
+# Netlify build config. Netlify builds the web app from source on every push to
+# GitHub, so the dist/ folder never needs to be uploaded by hand.
+#
+# The COOP/COEP headers and the SPA redirect ship inside the build itself
+# (public/_headers and public/_redirects, which Expo copies into dist/), so they
+# are not duplicated here.
+
+[build]
+  command = "npm run build"   # expo export --platform web  ->  dist/
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+  # The Supabase credentials are NOT stored here — set them in the Netlify UI:
+  #   Site settings → Environment variables → add both of these:
+  #     EXPO_PUBLIC_SUPABASE_URL       = https://<your-project>.supabase.co
+  #     EXPO_PUBLIC_SUPABASE_ANON_KEY  = sb_publishable_...   (publishable key)
+  # The EXPO_PUBLIC_ prefix means they're compiled into the JS bundle at build
+  # time, which is what makes the sign-in form appear. They're public client
+  # values (Row-Level Security protects the data), but keeping them out of Git
+  # avoids scrapers and keeps the repo clean.
+  #
+  # Those two keys are intentionally public, so tell Netlify's secret scanner not
+  # to fail the build when it finds them baked into the output bundle.
+  SECRETS_SCAN_OMIT_KEYS = "EXPO_PUBLIC_SUPABASE_URL,EXPO_PUBLIC_SUPABASE_ANON_KEY"
