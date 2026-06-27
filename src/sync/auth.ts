@@ -10,10 +10,23 @@ export interface AuthResult {
   error: string | null;
 }
 
-export async function signUp(email: string, password: string): Promise<AuthResult> {
-  if (!supabase) return { error: 'Sync is not configured.' };
-  const { error } = await supabase.auth.signUp({ email, password });
-  return { error: error?.message ?? null };
+export interface SignUpResult extends AuthResult {
+  /**
+   * True when the account was created but Supabase requires the user to confirm
+   * their email before a session is issued (the default "Confirm email" setting).
+   * The caller should tell the user to check their inbox rather than expecting
+   * to be signed in.
+   */
+  needsConfirmation: boolean;
+}
+
+export async function signUp(email: string, password: string): Promise<SignUpResult> {
+  if (!supabase) return { error: 'Sync is not configured.', needsConfirmation: false };
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  return {
+    error: error?.message ?? null,
+    needsConfirmation: !error && !data.session,
+  };
 }
 
 export async function signIn(email: string, password: string): Promise<AuthResult> {

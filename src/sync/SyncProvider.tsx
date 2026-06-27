@@ -23,6 +23,8 @@ import { isSyncConfigured, supabase } from './supabase';
 
 interface AuthContextValue {
   configured: boolean;
+  /** True until the initial persisted-session check resolves (avoids auth flash). */
+  initializing: boolean;
   session: Session | null;
   email: string | null;
   syncing: boolean;
@@ -32,6 +34,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue>({
   configured: false,
+  initializing: true,
   session: null,
   email: null,
   syncing: false,
@@ -45,6 +48,8 @@ export function useAuth(): AuthContextValue {
 
 export function SyncProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
+  // Unconfigured = no auth backend, so there's nothing to wait for.
+  const [initializing, setInitializing] = useState(isSyncConfigured);
   const [syncing, setSyncing] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const bootstrappedFor = useRef<string | null>(null);
@@ -65,7 +70,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   // Track the auth session.
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .finally(() => setInitializing(false));
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -115,6 +123,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         configured: isSyncConfigured,
+        initializing,
         session,
         email: session?.user.email ?? null,
         syncing,

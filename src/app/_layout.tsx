@@ -13,10 +13,11 @@ import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AuthScreen } from '@/components/AuthScreen';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Spacing } from '@/constants/theme';
 import { initDb } from '@/db/client';
-import { SyncProvider } from '@/sync/SyncProvider';
+import { SyncProvider, useAuth } from '@/sync/SyncProvider';
 
 // Dark-only nav theme using our near-black base, so there's no white flash.
 const navTheme = {
@@ -50,19 +51,44 @@ export default function RootLayout() {
           <StatusBar style="light" />
           <DbGate ready={fontsLoaded}>
             <SyncProvider>
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen
-                  name="transaction/[id]"
-                  options={{ presentation: 'modal', headerShown: false }}
-                />
-              </Stack>
+              <AuthGate>
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen
+                    name="transaction/[id]"
+                    options={{ presentation: 'modal', headerShown: false }}
+                  />
+                </Stack>
+              </AuthGate>
             </SyncProvider>
           </DbGate>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+}
+
+/**
+ * Requires a signed-in account before the app is reachable. When sync isn't
+ * configured (no Supabase keys) there's no auth backend to gate against, so we
+ * fall through to the local-only app rather than locking everyone out.
+ */
+function AuthGate({ children }: { children: React.ReactNode }) {
+  const { configured, initializing, session } = useAuth();
+
+  if (!configured) return <>{children}</>;
+
+  if (initializing) {
+    return (
+      <Centered>
+        <ActivityIndicator color={Colors.dark.textSecondary} />
+      </Centered>
+    );
+  }
+
+  if (!session) return <AuthScreen />;
+
+  return <>{children}</>;
 }
 
 function DbGate({ children, ready: fontsReady }: { children: React.ReactNode; ready: boolean }) {
